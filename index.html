@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redirect</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; font-family: system-ui, sans-serif; background: #0f1115; color: #e6e8ec; }
+    .wrap { max-width: 400px; margin: 0 auto; padding: 60px 16px; }
+    input[type="text"] { width: 100%; padding: 10px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #333a48; background: #181b22; color: #fff; outline: none; }
+    input[type="text"]:focus { border-color: #3b82f6; }
+    .chk { display: flex; align-items: center; gap: 8px; margin: 12px 0; font-size: 14px; cursor: pointer; user-select: none; }
+    button { width: 100%; padding: 10px; font-size: 14px; font-weight: 600; border: none; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    #res { display: none; margin-top: 12px; font-family: monospace; font-size: 12px; color: #7dd3fc; }
+    .mirrors { display: block; margin-top: 16px; text-align: center; font-size: 13px; color: #60a5fa; text-decoration: none; }
+    .mirrors:hover { text-decoration: underline; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: none; background: #fff; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      var app = document.getElementById("app");
+      var params = new URLSearchParams(window.location.search);
+      var target = params.get("yahoo");
+
+      function cleanUrl(raw) {
+        var s = raw.trim();
+        if (!s) return "";
+        if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(s)) s = "https://" + s;
+        try {
+          var u = new URL(s);
+          if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+        } catch (e) {}
+        return "";
+      }
+
+      if (target) {
+        var safe = cleanUrl(target);
+        if (!safe) return;
+        if (params.has("pupue")) {
+          var f = document.createElement("iframe");
+          f.src = safe;
+          f.setAttribute("sandbox", "allow-scripts allow-forms allow-same-origin allow-popups");
+          f.setAttribute("referrerpolicy", "no-referrer");
+          app.appendChild(f);
+        } else {
+          window.location.replace(safe);
+        }
+        return;
+      }
+
+      app.innerHTML = [
+        '<div class="wrap">',
+        '  <input type="text" id="u" placeholder="url">',
+        '  <label class="chk"><input type="checkbox" id="f"> iframe</label>',
+        '  <button type="button" id="btn">make redirect link</button>',
+        '  <input type="text" id="res" readonly>',
+        '  <a class="mirrors" href="#">other mirrors</a>',
+        '</div>'
+      ].join("");
+
+      var u = document.getElementById("u");
+      var f = document.getElementById("f");
+      var btn = document.getElementById("btn");
+      var res = document.getElementById("res");
+
+      btn.onclick = function () {
+        var val = u.value.trim();
+        if (!val) return;
+        var base = window.location.origin + window.location.pathname;
+        var link = base + "?yahoo=" + encodeURIComponent(val) + (f.checked ? "&pupue" : "");
+        res.value = link;
+        res.style.display = "block";
+        res.select();
+        res.setSelectionRange(0, 99999);
+        try { document.execCommand("copy"); } catch (e) {}
+        if (navigator.clipboard) navigator.clipboard.writeText(link).catch(function () {});
+        btn.textContent = "copied!";
+        setTimeout(function () { btn.textContent = "make redirect link"; }, 1200);
+      };
+    })();
+  </script>
+</body>
+</html>
