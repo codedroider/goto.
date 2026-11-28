@@ -1,1 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>goto.</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; font-family: system-ui, sans-serif; background: #0f1115; color: #e6e8ec; }
+    .wrap { max-width: 440px; margin: 0 auto; padding: 60px 16px; }
+    h1 { margin: 0 0 16px; font-size: 16px; font-weight: 600; color: #9aa4b2; text-align: center; }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 6px; border: 1px solid #333a48; background: #181b22; }
+    .item a { color: #7dd3fc; font-family: monospace; font-size: 13px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .item a:hover { text-decoration: underline; }
+    button { padding: 6px 10px; font-size: 12px; font-weight: 600; border: none; border-radius: 4px; background: #2563eb; color: #fff; cursor: pointer; flex-shrink: 0; }
+    button:hover { background: #1d4ed8; }
+    .back { display: block; margin-top: 20px; text-align: center; font-size: 13px; color: #60a5fa; text-decoration: none; }
+    .back:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Mirrors</h1>
+    <div class="list" id="list"></div>
+    <a class="back" href="index.html">back</a>
+  </div>
 
+  <script>
+    (function () {
+      var mirrors = [
+        "https://agototoo.myoxypages.com",
+        "https://redirectyi.neocities.org",
+        "https://redirectoruwu.nekoweb.org",
+        "https://codedroider.github.io/goto."
+      ];
+
+      var list = document.getElementById("list");
+
+      for (var i = 0; i < mirrors.length; i++) {
+        (function (raw) {
+          var url = raw.split("").join("");
+
+          var row = document.createElement("div");
+          row.className = "item";
+
+          var link = document.createElement("a");
+          link.href = url;
+          link.textContent = url.replace(/^https?:\/\//, "");
+          link.target = "_blank";
+          link.rel = "noopener";
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = "copy";
+
+          btn.onclick = function () {
+            var tmp = document.createElement("input");
+            tmp.value = url;
+            document.body.appendChild(tmp);
+            tmp.select();
+            tmp.setSelectionRange(0, 99999);
+            try { document.execCommand("copy"); } catch (e) {}
+            document.body.removeChild(tmp);
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(url).catch(function () {});
+            }
+            btn.textContent = "copied!";
+            setTimeout(function () { btn.textContent = "copy"; }, 1200);
+          };
+
+          row.appendChild(link);
+          row.appendChild(btn);
+          list.appendChild(row);
+        })(mirrors[i]);
+      }
+    })();
+  </script>
+</body>
+</html>
